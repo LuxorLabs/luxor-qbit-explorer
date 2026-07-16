@@ -8,6 +8,7 @@ if (exchangeRates || networkVolume)
 - let halvingSoon = false;
 - let halvingVerySoon = false;
 - let halvingProgressPercent = 0;
+- const adjustmentName = coinConfig.subsidyAdjustmentName || "Halving";
 
 if (nextHalvingData)
 	- halvingProgressPercent = new Decimal(100).minus(new Decimal(nextHalvingData.blocksUntilNextHalving).dividedBy(nextHalvingData.halvingBlockInterval).times(100));
@@ -23,7 +24,7 @@ if (halvingVerySoon)
 	#index-halving-countdown-wrapper
 		.d-flex.justify-content-start
 			.text-success
-				+sectionTitle("Halving Countdown 👀")
+				+sectionTitle(`${adjustmentName} Countdown 👀`)
 
 			.ms-2
 				span.spinner-border.spinner-border-sm
@@ -138,7 +139,7 @@ if (exchangeRates)
 			if (false)
 				pre #{JSON.stringify(nextHalvingData)}
 			
-			+summaryItem("Next Halving", "Details about when the next block subsidy halving will occur", null, null, "icon:bi-square-half", "./next-halving", "View next halving details")
+			+summaryItem(`Next ${adjustmentName}`, `Details about when the next block subsidy ${adjustmentName.toLowerCase()} will occur`, null, null, "icon:bi-square-half", "./next-halving", `View next ${adjustmentName.toLowerCase()} details`)
 
 				span.border-dotted(title=`${nextHalvingData.blocksUntilNextHalving.toLocaleString()} blocks left, ${halvingProgressPercent.toDP(2)}% complete`, data-bs-toggle="tooltip")
 					if (nextHalvingData.blocksUntilNextHalving > 10000)
@@ -380,5 +381,4 @@ if (exchangeRates)
 						| #{utxoSetSummary.txouts.toLocaleString()}
 					else
 						small.text-muted.border-dotted(title=utxoCalculatingDesc, data-bs-toggle="tooltip") calculating...
-
 

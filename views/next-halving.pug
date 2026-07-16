@@ -1,27 +1,30 @@
 extends layout
 
 block headContent
-	title Next Halving
+	- const adjustmentName = coinConfig.subsidyAdjustmentName || "Halving";
+	- const adjustmentNamePlural = coinConfig.subsidyAdjustmentNamePlural || "Halvings";
+	- const adjustmentDescription = coinConfig.subsidyAdjustmentDescription || `Halvings occur every ${nextHalvingData.halvingBlockInterval.toLocaleString()} blocks and cut the block subsidy (new supply creation) in half.`;
+	title Next #{adjustmentName}
 
 block content
-	+pageTitle("Next Halving")
+	+pageTitle(`Next ${adjustmentName}`)
 
 
-	+dismissableInfoAlert("nextHavlingNoteDismissed", "About Next Halving...")
-		h6.mb-2 About Next Halving
+	+dismissableInfoAlert("nextHavlingNoteDismissed", `About Next ${adjustmentName}...`)
+		h6.mb-2 About Next #{adjustmentName}
 
-		| This page shows details about the next halving. Halvings occur every #{nextHalvingData.halvingBlockInterval.toLocaleString()} blocks and cut the block subsidy (new supply creation) in half. So far #{nextHalvingData.halvingCount.toLocaleString()} halving#{halvingCount == 1 ? " has" : "s have"} occurred. After #{nextHalvingData.terminalHalvingCount} halvings, the block subsidy will drop to zero and no more halvings will occur.
+		| This page shows details about the next #{adjustmentName.toLowerCase()}. #{adjustmentDescription} So far #{nextHalvingData.halvingCount.toLocaleString()} #{nextHalvingData.halvingCount == 1 ? adjustmentName.toLowerCase() : adjustmentNamePlural.toLowerCase()} #{nextHalvingData.halvingCount == 1 ? "has" : "have"} occurred. After #{nextHalvingData.terminalHalvingCount} #{adjustmentNamePlural.toLowerCase()}, the block subsidy will drop to zero.
 
 	if (nextHalvingData.nextHalvingIndex > -1)
 		+contentSection("Summary")
 			+summaryRow(3)
-				+summaryItem("Halving Number")
+				+summaryItem(`${adjustmentName} Number`)
 					| #{nextHalvingData.nextHalvingIndex.toLocaleString()}
 
 				+summaryItem("Block Height", "The block height at which the new block subsidy will begin.")
 					| #{nextHalvingData.nextHalvingBlock.toLocaleString()}
 
-				+summaryItem("Subsidy", "The new supply that will be created (and rewarded to the winning miner) for each new block during the next halving's era.")
+				+summaryItem("Subsidy", `The new supply that will be created (and rewarded to the winning miner) for each new block during the next ${adjustmentName.toLowerCase()} era.`)
 					- let subsidy = coinConfig.blockRewardFunction(nextHalvingData.nextHalvingBlock, global.activeBlockchain);
 					+valueDisplay(subsidy)
 
@@ -34,13 +37,13 @@ block content
 					+timestamp(nextHalvingData.nextHalvingDate.getTime() / 1000)
 
 			- let progressPercent = new Decimal(nextHalvingData.halvingBlockInterval).minus(nextHalvingData.blocksUntilNextHalving).dividedBy(nextHalvingData.halvingBlockInterval).times(100);
-			.progress.mt-5(role="progressbar", aria-label="Next halving progress", aria-valuenow=progressPercent.toDP(0), aria-valuemin="0", aria-valuemax="100")
+			.progress.mt-5(role="progressbar", aria-label=`Next ${adjustmentName.toLowerCase()} progress`, aria-valuenow=progressPercent.toDP(0), aria-valuemin="0", aria-valuemax="100")
 				.progress-bar(style=`width: ${progressPercent.toDP(0)}%`)
 					| #{progressPercent.toDP(1)}%
 
 
 	else
-		.alert.alert-success All halvings are done.
+		.alert.alert-success All #{adjustmentNamePlural.toLowerCase()} are done.
 			if (global.activeBlockchain == "main")
 				span.ms-2 May humanity enjoy the Bitcoin Renaissance.
 

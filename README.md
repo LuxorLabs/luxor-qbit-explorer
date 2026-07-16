@@ -1,5 +1,7 @@
 # BTC RPC Explorer
 
+> This Luxor fork adds Qbit Core support. See [README-QBIT.md](README-QBIT.md) for the Qbit mainnet Docker Compose setup, configuration, and published image.
+
 ## Self-Hosted Bitcoin explorer for everyone running [Bitcoin Core](https://github.com/bitcoin/bitcoin).
 
 [![npm version][npm-ver-img]][npm-ver-url] [![NPM downloads][npm-dl-alltime-img]][npm-dl-url]
@@ -144,6 +146,8 @@ This will cause users to be redirected to your login page if needed.
 1. `docker build -t btc-rpc-explorer .`
 2. `docker run -it -p 3002:3002 -e BTCEXP_HOST=0.0.0.0 btc-rpc-explorer`
 
+For Qbit, use `docker compose -f docker-compose.qbit.yml up --build -d` as described in [README-QBIT.md](README-QBIT.md).
+
 
 ## Reverse proxy with HTTPS
 
@@ -172,4 +176,3 @@ thanks@donate.btc21.org
 [npm-dl-monthly-img]: https://badgen.net/npm/dm/btc-rpc-explorer?icon=npm&cache=300
 [npm-dl-yearly-img]: https://badgen.net/npm/dy/btc-rpc-explorer?icon=npm&cache=300
 [npm-dl-alltime-img]: https://badgen.net/npm/dt/btc-rpc-explorer?icon=npm&cache=300&label=total%20downloads
-

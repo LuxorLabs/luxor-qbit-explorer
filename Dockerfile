@@ -1,11 +1,24 @@
-FROM node:20 as builder
-WORKDIR /workspace
-COPY . .
-RUN npm install
+FROM node:20-bookworm AS builder
 
-FROM node:20-alpine
 WORKDIR /workspace
-COPY --from=builder /workspace .
-RUN apk --update add git
-CMD npm start
+
+RUN apt-get update && \
+    apt-get install --no-install-recommends --yes ca-certificates git && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY package.json npm-shrinkwrap.json ./
+RUN npm ci --omit=dev
+
+COPY . .
+
+FROM node:20-bookworm-slim
+
+WORKDIR /workspace
+ENV NODE_ENV=production
+
+COPY --from=builder --chown=node:node /workspace /workspace
+
+USER node
+
 EXPOSE 3002
+CMD ["npm", "start"]
