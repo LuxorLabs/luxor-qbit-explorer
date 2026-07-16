@@ -31,7 +31,7 @@ services:
       start_period: 10s
 
   explorer:
-    image: ghcr.io/luxorlabs/luxor-qbit-explorer:latest
+    image: gcr.io/analog-stage-198105/luxor-qbit-explorer:latest
     build:
       context: .
       dockerfile: Dockerfile
