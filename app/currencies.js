@@ -1,18 +1,25 @@
+const config = require("./config.js");
+const coins = require("./coins.js");
+
+const coinConfig = coins[config.coin];
+
+// Keep the internal "btc" and "sat" setting keys for compatibility with
+// existing sessions, while deriving their display units from the active coin.
 global.currencyTypes = {
 	"btc": {
 		id: "btc",
 		type:"native",
-		name:"BTC",
-		multiplier:1,
+		name:coinConfig.defaultCurrencyUnit.name,
+		multiplier:coinConfig.defaultCurrencyUnit.multiplier,
 		default:true,
-		decimalPlaces:8
+		decimalPlaces:coinConfig.defaultCurrencyUnit.decimalPlaces
 	},
 	"sat": {
 		id: "sat",
 		type:"native",
-		name:"sat",
-		multiplier:100000000,
-		decimalPlaces:0
+		name:coinConfig.baseCurrencyUnit.name,
+		multiplier:coinConfig.baseCurrencyUnit.multiplier,
+		decimalPlaces:coinConfig.baseCurrencyUnit.decimalPlaces
 	},
 	"usd": {
 		id: "usd",
@@ -40,8 +47,17 @@ global.currencyTypes = {
 	},
 };
 
+coinConfig.currencyUnits.forEach(function(unit) {
+	const aliases = [unit.name].concat(unit.values || []);
+	aliases.filter(Boolean).forEach(function(alias) {
+		global.currencyTypes[alias.toLowerCase()] = Object.assign({
+			id: alias.toLowerCase()
+		}, unit);
+	});
+});
+
 global.currencySymbols = {
-	"btc": "₿",
+	"btc": coinConfig.ticker == "BTC" ? "₿" : coinConfig.ticker,
 	"usd": "$",
 	"eur": "€",
 	"gbp": "£"

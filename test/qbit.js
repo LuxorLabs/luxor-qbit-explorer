@@ -2,8 +2,11 @@
 
 const assert = require("assert");
 
+process.env.BTCEXP_COIN = "QBT";
+
 const coins = require("../app/coins.js");
 const utils = require("../app/utils.js");
+require("../app/currencies.js");
 
 const qbit = coins.QBT;
 
@@ -16,6 +19,9 @@ assert.strictEqual(qbit.blockRewardFunction(150, "regtest").toString(), "200.928
 assert.strictEqual(qbit.blockRewardFunction(43200 * 480, "main").toString(), "0");
 assert.strictEqual(qbit.currencyUnitsByName.bits.multiplier, 100000000);
 assert.strictEqual(qbit.currencyUnitsByName["µQBT"].multiplier, 1000000);
+assert.strictEqual(global.currencyTypes.btc.name, "QBT");
+assert.strictEqual(global.currencyTypes.sat.name, "bits");
+assert.strictEqual(utils.formatCurrencyAmount(210, "btc").currencyUnit, "QBT");
 
 const p2mrAddress = "qb1z2dywzkum67x0r8kl3kx43wn3gnqrvs5ara8x9hws6x98xx4pe83s363m8e";
 assert.deepStrictEqual(utils.getVoutAddresses({
