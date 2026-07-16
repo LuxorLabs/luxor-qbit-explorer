@@ -696,7 +696,7 @@ function estimatedSupply(height) {
 	const checkpoint = coinConfig.utxoSetCheckpointsByNetwork[global.activeBlockchain];
 
 	let checkpointHeight = 0;
-	let checkpointSupply = new Decimal(50);
+	let checkpointSupply = coinConfig.blockRewardFunction(0, global.activeBlockchain);
 
 	if (checkpoint && checkpoint.height <= height) {
 		//console.log("using checkpoint");

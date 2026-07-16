@@ -513,9 +513,14 @@ async function onRpcConnectionVerified(getnetworkinfo, getblockchaininfo) {
 		global.pruneHeight = getblockchaininfo.pruneheight;
 	}
 
+	if (global.coinConfig.rpcSemverOverride) {
+		global.btcNodeVersion = getnetworkinfo.subversion;
+		global.btcNodeSemver = global.coinConfig.rpcSemverOverride;
+	}
+
 	var bitcoinCoreVersionRegex = /^.*\/Satoshi\:(.*)\/.*$/;
 
-	var match = bitcoinCoreVersionRegex.exec(getnetworkinfo.subversion);
+	var match = global.coinConfig.rpcSemverOverride ? null : bitcoinCoreVersionRegex.exec(getnetworkinfo.subversion);
 	if (match) {
 		global.btcNodeVersion = match[1];
 
@@ -547,7 +552,7 @@ async function onRpcConnectionVerified(getnetworkinfo, getblockchaininfo) {
 				global.btcNodeSemver = "1000.1000.0"
 			}
 		}
-	} else {
+	} else if (!global.coinConfig.rpcSemverOverride) {
 		// short-circuit: force all RPC calls to pass their version checks - this will likely lead to errors / instability / unexpected results
 		global.btcNodeSemver = "1000.1000.0"
 

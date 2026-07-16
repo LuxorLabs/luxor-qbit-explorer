@@ -1,0 +1,57 @@
+services:
+  qbit:
+    image: gcr.io/analog-stage-198105/daemon-builds/qbit:v1.0.0
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      QBIT_RPC_USER: ${QBIT_RPC_USER:-qbitexplorer}
+      QBIT_RPC_PASSWORD: ${QBIT_RPC_PASSWORD:-qbit-local-explorer}
+    command:
+      - qbitd
+      - -chain=main
+      - -server=1
+      - -listen=1
+      - -txindex=1
+      - -rpcbind=0.0.0.0:8352
+      - -rpcallowip=0.0.0.0/0
+      - -rpcuser=${QBIT_RPC_USER:-qbitexplorer}
+      - -rpcpassword=${QBIT_RPC_PASSWORD:-qbit-local-explorer}
+      - -printtoconsole=1
+      - -connectarchive=positron-mainnet.qbit.org:8355
+      - -connectarchive=graviton-mainnet.qbit.org:8355
+    ports:
+      - "8355:8355"
+    volumes:
+      - qbit-mainnet-data:/root/.qbit
+    healthcheck:
+      test: ["CMD-SHELL", "qbit-cli -rpcuser=$$QBIT_RPC_USER -rpcpassword=$$QBIT_RPC_PASSWORD getblockchaininfo >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  explorer:
+    image: gcr.io/analog-stage-198105/luxor-qbit-explorer:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      qbit:
+        condition: service_healthy
+    environment:
+      BTCEXP_COIN: QBT
+      BTCEXP_HOST: 0.0.0.0
+      BTCEXP_PORT: 3002
+      BTCEXP_BITCOIND_HOST: qbit
+      BTCEXP_BITCOIND_PORT: 8352
+      BTCEXP_BITCOIND_USER: ${QBIT_RPC_USER:-qbitexplorer}
+      BTCEXP_BITCOIND_PASS: ${QBIT_RPC_PASSWORD:-qbit-local-explorer}
+      BTCEXP_BITCOIND_RPC_TIMEOUT: 30000
+      BTCEXP_NO_RATES: "true"
+      BTCEXP_PRIVACY_MODE: "true"
+    ports:
+      - "127.0.0.1:3002:3002"
+
+volumes:
+  qbit-mainnet-data:

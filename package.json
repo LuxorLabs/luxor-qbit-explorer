@@ -7,6 +7,7 @@
 	"scripts": {
 		"start": "node ./bin/www",
 		"test": "node ./bin/test.js",
+		"test:qbit": "node ./test/qbit.js",
 		"miners": "node ./bin/refresh-mining-pool-configs.js",
 		"integrity": "node ./bin/frontend-resource-integrity.js",
 		"lint": "eslint app routes",
@@ -22,13 +23,15 @@
 	"keywords": [
 		"bitcoin",
 		"btc",
+		"qbit",
+		"qbt",
 		"blockchain"
 	],
 	"author": "Dan Janosik <dan@47.io>",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/janoside/btc-rpc-explorer.git"
+		"url": "git+https://github.com/LuxorLabs/luxor-qbit-explorer.git"
 	},
 	"dependencies": {
 		"@janoside/app-utils": "github:janoside/app-utils#ba4c23d3f",
