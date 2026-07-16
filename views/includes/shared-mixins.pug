@@ -159,7 +159,7 @@ mixin txList(visibleTxs, txCount, limit, offset, inputsByTxid, options={})
 
 		- var tx_height_param = (!global.txindexAvailable && txBlockHeight) ? `@${txBlockHeight}` : '';
 
-		- var txInputs = inputsByTxid[tx.txid];
+		- var txInputs = (inputsByTxid && inputsByTxid[tx.txid]) || {};
 		- var blockHeight = txBlockHeight != undefined ? txBlockHeight : -1;
 		- var totalIOValues = utils.getTxTotalInputOutputValues(tx, txInputs, blockHeight);
 
@@ -184,7 +184,7 @@ mixin txList(visibleTxs, txCount, limit, offset, inputsByTxid, options={})
 
 
 					- var hasInputAddresses = false;
-					- var coinbaseTx = false;
+					- var coinbaseTx = !!(tx && tx.vin && tx.vin.some(txVin => txVin.coinbase));
 					if (tx && tx.vin && inputsByTxid && inputsByTxid[tx.txid])
 						- var txInputs = inputsByTxid[tx.txid];
 						each txVin, txVinIndex in tx.vin
